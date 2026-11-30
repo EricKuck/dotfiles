@@ -28,4 +28,6 @@ with lib.custom;
     ffmpeg
     sacad
   ];
+
+  home.sessionVariables.AIBOX_CAFFEINATE = "";
 }

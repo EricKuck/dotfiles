@@ -425,9 +425,9 @@ legacy_broker_alive() {
 activity_dir="$HOME/.aibox/activity"
 activity_file=""
 if [[ "$os" == Darwin ]]; then
-    caffeinate_bin="${AIBOX_CAFFEINATE:-/usr/bin/caffeinate}"
+    caffeinate_bin="${AIBOX_CAFFEINATE-/usr/bin/caffeinate}"
 else
-    caffeinate_bin="${AIBOX_CAFFEINATE:-$(command -v systemd-inhibit || true)}"
+    caffeinate_bin="${AIBOX_CAFFEINATE-$(command -v systemd-inhibit || true)}"
 fi
 keepawake_caffeinated=""
 
@@ -440,8 +440,9 @@ keepawake_assert() {
     if [[ "$os" == Darwin ]]; then
         "$caffeinate_bin" -i -w "$watched_pid" &
     else
-        "$caffeinate_bin" --what=idle:sleep --who=aibox --why="agent turn" --mode=block \
-            tail --pid="$watched_pid" -f /dev/null &
+        # Without --no-ask-password, polkit's tty agent seizes the terminal from the harness.
+        "$caffeinate_bin" --no-ask-password --what=idle:sleep --who=aibox --why="agent turn" \
+            --mode=block tail --pid="$watched_pid" -f /dev/null </dev/null >/dev/null 2>&1 &
     fi
     keepawake_caffeinated=$!
 }
