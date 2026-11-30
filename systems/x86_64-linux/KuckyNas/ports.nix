@@ -97,6 +97,7 @@ in
     cleanuparr = 11011;
     syncthing_discovery = 21027;
     syncthing_sync = 22000;
+    ether = 32400;
     soulseek_dl = 50300;
     wireguard = 51820;
     glances = 61208;

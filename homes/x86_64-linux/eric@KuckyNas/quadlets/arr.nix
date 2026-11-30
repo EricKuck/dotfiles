@@ -12,6 +12,8 @@ let
   TORRENT_DL_PATH = "${osConfig.meta.containerData}/qbittorrent/downloads";
   NZB_DL_PATH = "${osConfig.meta.containerData}/sabnzbd/downloads";
   SOULSEEK_DL_PATH = "${osConfig.meta.containerData}/soulseek/downloads";
+  ETHER_CONTAINER_PATH = "${osConfig.meta.containerData}/ether";
+  ETHER_CONTAINER_CACHE_PATH = "${osConfig.meta.containerCache}/ether";
   inherit (config.virtualisation.quadlet) containers networks;
 in
 {
@@ -332,6 +334,38 @@ in
           After = [
             containers.qbittorrent.ref
             containers.sabnzbd.ref
+            containers.prowlarr.ref
+          ];
+        };
+      };
+
+      ether = {
+        containerConfig = {
+          image = "ghcr.io/braedonsaunders/ether:latest";
+          name = "ether";
+          autoUpdate = "registry";
+          volumes = [
+            "${ETHER_CONTAINER_PATH}/config:/config"
+            "${ETHER_CONTAINER_CACHE_PATH}:/cache"
+          ];
+          devices = [ "/dev/dri:/dev/dri" ];
+          publishPorts = [
+            "${toString osConfig.ports.ether}:32400"
+          ];
+          networks = [ networks.wireguard.ref ];
+          labels = [
+            "caddy.enable=true"
+            "caddy.host=ether.kuck.ing"
+          ];
+        };
+        serviceConfig = {
+          Restart = "always";
+        };
+        unitConfig = {
+          Requires = [
+            containers.prowlarr.ref
+          ];
+          After = [
             containers.prowlarr.ref
           ];
         };
