@@ -96,7 +96,7 @@ with lib.custom;
     heartbeatUrlFile = config.sops.secrets.uptime-heartbeat-url.path;
     probes.ripcord = {
       name = "RIPcord";
-      url = "https://crash.infiniteretry.com/healthz";
+      url = "https://ripcord.infiniteretry.com/healthz";
       bodyRegex = "^ok$";
     };
   };
