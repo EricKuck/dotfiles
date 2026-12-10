@@ -187,8 +187,8 @@ let
   };
 
   daemon = name: args: {
+    command = lib.escapeShellArgs args;
     serviceConfig = {
-      ProgramArguments = args;
       UserName = owner;
       RunAtLoad = true;
       KeepAlive = true;
