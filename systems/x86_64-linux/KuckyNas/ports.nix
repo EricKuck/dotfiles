@@ -25,6 +25,7 @@ in
     karakeep = 3091;
     unifi_stun = 3478;
     navidrome = 4533;
+    aurral = 4534;
     soulseek_web = 5030;
     jellyseerr = 5055;
     changedetection = 5056;
