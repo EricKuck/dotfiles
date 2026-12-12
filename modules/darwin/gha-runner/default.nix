@@ -109,7 +109,7 @@ let
 
   darwinSystemTools = pkgs.runCommand "darwin-system-tools" { } ''
     mkdir -p $out/bin
-    for tool in sysctl sw_vers arch system_profiler; do
+    for tool in sysctl sw_vers arch system_profiler assetutil compression_tool; do
       for src in /usr/sbin/$tool /usr/bin/$tool; do
         if [ -e "$src" ]; then
           ln -s "$src" "$out/bin/$tool"
