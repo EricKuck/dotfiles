@@ -70,6 +70,7 @@ let
     nodejs_26
     rustup
     cargo-ndk
+    rsync
   ];
 
   # nixpkgs' rustc only has the host std, so cross builds use a rustup toolchain
