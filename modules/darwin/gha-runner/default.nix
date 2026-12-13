@@ -172,7 +172,9 @@ let
 
   # The runner user can't resolve the Metal toolchain through the metal stub
   # in Xcode (it reports it missing even when installed), so link the mounted
-  # toolchain where xcrun looks for toolchains and select it with TOOLCHAINS.
+  # toolchain where xcrun looks for toolchains. Only AWE's shader script selects
+  # it (with TOOLCHAINS): set runner-wide, it also overrides every xcodebuild,
+  # which breaks the Kotlin plugin's nested SwiftPM builds.
   # The mount path changes between boots, so this runs on every runner start.
   metalToolchainLink = "${runnerHome}/Library/Developer/Toolchains/Metal.xctoolchain";
   linkMetalToolchain = ''
@@ -180,8 +182,6 @@ let
     if [ -n "$metalToolchain" ]; then
       ${pkgs.coreutils}/bin/mkdir -p ${lib.escapeShellArg (dirOf metalToolchainLink)}
       ${pkgs.coreutils}/bin/ln -sfn "$metalToolchain" ${lib.escapeShellArg metalToolchainLink}
-      TOOLCHAINS="$(/usr/libexec/PlistBuddy -c "Print :Identifier" "$metalToolchain/ToolchainInfo.plist")"
-      export TOOLCHAINS
     else
       echo >&2 "no mounted Metal toolchain found"
     fi
@@ -199,8 +199,6 @@ let
           chmod +x "$out/bin/$tool"
         done
 
-        # Exec the toolchain binaries directly rather than through xcrun, since
-        # TOOLCHAINS points xcrun at the Metal toolchain first.
         for tool in swift swiftc; do
           cat > "$out/bin/$tool" <<EOF
     #!${pkgs.bash}/bin/bash
