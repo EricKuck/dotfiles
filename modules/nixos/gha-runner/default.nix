@@ -40,7 +40,10 @@ let
     unzip
     xz
     zstd
+    util-linux
   ];
+
+  runnerUnits = map (name: "github-runner-${name}.service") (lib.attrNames cfg);
 in
 {
   options.gha-runner.irl.runners = lib.mkOption {
@@ -98,6 +101,26 @@ in
       "d ${workRoot} 0755 root root -"
     ]
     ++ lib.mapAttrsToList (name: _: "d ${workRoot}/${name} 0700 ${runnerUser} ${runnerGroup} -") cfg;
+
+    # Nix's rustup patches each toolchain to call into its own store path, which garbage collection
+    # removes once rustup changes.
+    systemd.services.gha-runner-rustup-cache = {
+      description = "Drop rustup toolchains patched by an earlier rustup build";
+      wantedBy = runnerUnits;
+      before = runnerUnits;
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = ''
+        home=${cacheDir}/rustup
+        [ -d "$home" ] || exit 0
+        if [ "$(cat "$home/.nix-rustup" 2>/dev/null)" != ${pkgs.rustup} ]; then
+          rm -rf "$home/toolchains" "$home/update-hashes"
+          echo ${pkgs.rustup} > "$home/.nix-rustup"
+        fi
+      '';
+    };
 
     services.github-runners = lib.mapAttrs (name: runner: {
       enable = true;
