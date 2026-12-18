@@ -223,9 +223,37 @@ in
       };
     };
 
+    home.activation =
+      let
+        inherit (inputs.home-manager.lib.hm) dag;
+        jq = "${pkgs.jq}/bin/jq";
+        source = ../configs/karabiner/karabiner.json;
+        target = "${config.xdg.configHome}/karabiner/karabiner.json";
+        deployed = "${config.xdg.stateHome}/karabiner-nix/karabiner.json";
+      in
+      {
+        # Runs before writeBoundary so a refusal leaves everything untouched.
+        checkKarabinerConfig = dag.entryBefore [ "writeBoundary" ] ''
+          karabinerSame() { [ -f "$1" ] && [ -f "$2" ] && [ "$(${jq} -S . "$1")" = "$(${jq} -S . "$2")" ]; }
+          if [ -f "${target}" ] && [ ! -L "${target}" ] \
+            && ! karabinerSame "${target}" "${source}" \
+            && ! karabinerSame "${target}" "${deployed}"; then
+            errorEcho "${target} was changed outside of nix. Copy it into the repo or delete it, then switch again."
+            exit 1
+          fi
+        '';
+
+        # Karabiner refuses to run with a read-only config, so copy instead of symlinking.
+        karabinerConfig = dag.entryAfter [ "linkGeneration" ] ''
+          run mkdir -p "$(dirname "${target}")" "$(dirname "${deployed}")"
+          run rm -f "${target}"
+          run install -m 644 ${source} "${target}"
+          run install -m 644 ${source} "${deployed}"
+        '';
+      };
+
     xdg.configFile = {
       "lazygit/config.yml".source = ../configs/lazygit/config.yml;
-      "karabiner/karabiner.json".source = ../configs/karabiner/karabiner.json;
       "trickpad/config.toml".source = ../configs/trickpad/config.toml;
       "bat".source = ../configs/bat;
       "ghostty".source = ../configs/ghostty;
