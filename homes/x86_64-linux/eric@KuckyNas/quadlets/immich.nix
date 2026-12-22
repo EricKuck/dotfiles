@@ -13,12 +13,13 @@ in
     containers = {
       immich-server = {
         containerConfig = {
-          image = "ghcr.io/immich-app/immich-server:v3";
+          image = "ghcr.io/immich-app/immich-server:v4";
           autoUpdate = "registry";
           name = "immich_server";
           environmentFiles = [ osConfig.sops.secrets.immich_server_env.path ];
           volumes = [
             "${CONTAINER_PATH}/upload:/usr/src/app/upload"
+            "${CONTAINER_CACHE_PATH}/server:/cache"
             "/etc/localtime:/etc/localtime:ro"
           ];
           publishPorts = [
@@ -49,7 +50,7 @@ in
 
       immich-machine-learning = {
         containerConfig = {
-          image = "ghcr.io/immich-app/immich-machine-learning:v3";
+          image = "ghcr.io/immich-app/immich-machine-learning:v4";
           autoUpdate = "registry";
           name = "immich_machine_learning";
           environmentFiles = [ osConfig.sops.secrets.immich_server_env.path ];
@@ -82,7 +83,7 @@ in
 
       immich-database = {
         containerConfig = {
-          image = "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23";
+          image = "ghcr.io/immich-app/postgres:19-vectorchord1.5.0@sha256:a1c18549fff597b92a7b7dbe25aac3f0a284195b2ca49d89a5fb15a1a226e0c3";
           name = "immich_postgres";
           environments = {
             POSTGRES_INITDB_ARGS = "--data-checksums";
