@@ -292,8 +292,9 @@ in
         "karabiner-elements"
         "hammerspoon"
         "ghostty"
-        "tinycast"
+        "floe"
         "0xmh/claude-latest/claude-code"
+        "momenbasel/pesty/pesty"
       ];
     };
 
